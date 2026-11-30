@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trainings-Dashboard</title>
+<style>
+:root{--ac:#2563eb;--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--bd:#e3e5e9;--rad:#e4572e;--kra:#2a9d8f;--pil:#7b61ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2328;--tx:#eceff2;--mu:#9aa3ad;--bd:#2f363d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1e2328;--tx:#eceff2;--mu:#9aa3ad;--bd:#2f363d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tabs button{flex:1;white-space:nowrap}
+button,input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+button{cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 110px;min-width:0}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav b{flex:1;text-align:center}
+.nav button{flex:none}
+.mu{color:var(--mu);font-size:13px}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--kra);transition:width .25s}
+.day{border-top:1px solid var(--bd);padding:8px 0}
+.day:first-of-type{border-top:0}
+.day h3{font-size:13px;margin:0 0 4px;color:var(--mu);font-weight:600}
+.day h3.today{color:var(--td)}
+.day.tod{border-left:4px solid var(--td);padding-left:10px}
+.t{display:flex;align-items:center;gap:10px;padding:5px 0}
+.t input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--kra)}
+.t span{flex:1}
+.t.d span{text-decoration:line-through;color:var(--mu)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.x{background:none;border:0;color:var(--mu);padding:2px 8px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--bd);border-radius:20px;padding:3px 6px 3px 10px;font-size:13px}
+.chip button{border:0;background:none;padding:0 4px;color:var(--mu)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-top:1px solid var(--bd);text-align:left}
+.sc{overflow-x:auto}
+.stat{display:flex;gap:10px}
+.stat div{flex:1;background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+textarea{width:100%;height:90px;font:12px monospace;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px}
+svg text{fill:var(--mu);font-size:9px}
+.bg .card:not(.hero){background:color-mix(in srgb,var(--card) 88%,transparent)}
+.gate{text-align:center;padding:30px 14px}
+body{background-image:radial-gradient(color-mix(in srgb,var(--tx) 7%,transparent) 1px,transparent 1.3px),radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--ac) 10%,transparent),transparent 45%),radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--a2) 9%,transparent),transparent 42%);background-size:18px 18px,auto,auto;background-attachment:fixed}
+.card{border-top:3px solid var(--ac);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.hero{background:linear-gradient(135deg,var(--ac),var(--a2));color:#fff;border:0;border-radius:18px}
+.hero .bar{background:rgba(255,255,255,.3)}
+.hero .bar i{background:#fff}
+.hero button{background:rgba(255,255,255,.2);color:#fff;border-color:transparent}
+.hero .mu,.hero a{color:#fff;opacity:.92}
+.big{font-size:36px;font-weight:700;line-height:1}
+h1{display:flex;align-items:center;gap:10px}
+.stat b{color:var(--ac)}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1><svg viewBox="0 0 48 48" width="42" height="42" role="img" aria-label="Logo"><path d="M16 20V13a8 8 0 0 1 16 0v7" fill="none" stroke="var(--ac)" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="31" r="14" fill="none" stroke="var(--a2)" stroke-width="4"/><g stroke="var(--ac)" stroke-width="1.6" stroke-linecap="round"><path d="M24 19v24M13.6 25l20.8 12M13.6 37l20.8-12"/></g><circle cx="24" cy="31" r="2.6" fill="var(--ac)"/></svg>Mein Trainings-Dashboard</h1>
+<div class="tabs" id="tabs"></div>
+<div id="v"></div>
+</main>
+<script>
+const CATS={rad:['Rad','var(--rad)'],kra:['Kraft','var(--kra)'],pil:['Pilates/Oberkörper','var(--pil)']};
+const DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const TPL=[[],
+[['Sweet Spot 2×20 min (Zwift)','rad'],['Oberkörper/Pilates','pil']],
+[['Kraft Beine','kra']],
+[['Intervalle 4×5 min (Zwift)','rad'],['Oberkörper/Pilates','pil']],
+[['Kraft Beine','kra']],
+[['VO2max 30×40 s/20 s (Zwift)','rad'],['Oberkörper/Pilates','pil']],
+[['Longride ca. 3 h Zone 2','rad']]];
+const RTYPES=['Sweet Spot 2×20','Intervalle 4×5','VO2max 30/40–20','Longride Z2','Sonstiges'];
+const EX0=['Bulgarian Split Squat','Hip Lift einbeinig','Goblet Squat','Copenhagen Plank','Kniebeuge','Rumänisches Kreuzheben','Ausfallschritte','Step-ups','Wadenheben','Glute Bridge','Plank','Liegestütze','Rudern'];
+const RW0=[{id:'w1',name:'Sweet Spot 2×20',min:0,desc:'2 Blöcke à 20 min im FTP-Bereich (Zwift)'},{id:'w2',name:'Intervalle 4×5',min:0,desc:'4 Intervalle à 5 min'},{id:'w3',name:'VO2max 30/40–20',min:0,desc:'30× 40 s volle Belastung, 20 s Pause'},{id:'w4',name:'Longride Z2',min:180,desc:'ca. 3 h in Zone 2'}];
+const DEF={ac:'#2563eb',rad:'#e4572e',kra:'#2a9d8f',pil:'#7b61ff',td:'#ec4899',a2:'#ec4899',th:'auto'};
+let S={weeks:{},rides:[],lifts:[],ex:EX0.slice(),exm:{},plans:[],rw:RW0.slice(),set:Object.assign({},DEF)},tab='w',off=0,DB=null,BG=null,tm=null;
+const merge=o=>{S=Object.assign(S,o);S.set=Object.assign({},DEF,S.set)};
+function save(){try{localStorage.setItem('trainingDash',JSON.stringify(S))}catch(e){}clearTimeout(ft);ft=setTimeout(fsWrite,2000)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function monday(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function wk(o){const m=monday(new Date());m.setDate(m.getDate()+7*o);return m}
+function week(k){if(!S.weeks[k])S.weeks[k]=TPL.map(a=>a.map(t=>{const r=t[1]=='rad'&&S.rw.find(x=>x.name.split(' ')[0]==t[0].split(' ')[0]);return r?{t:r.name,c:'rad',d:0,w:r.id}:{t:t[0],c:t[1],d:0}}));return S.weeks[k]}
+const fmt=d=>d.toLocaleDateString('de-DE',{day:'numeric',month:'short'});
+function pct(k){const w=S.weeks[k];if(!w)return 0;let a=0,b=0;w.forEach(d=>d.forEach(t=>{a++;b+=t.d}));return a?Math.round(b/a*100):0}
+function tabs(){const T=[['w','Woche'],['r','Rad-Workouts'],['k','Kraftübungen'],['p','Workouts'],['f','Fortschritt'],['s','Einstellungen'],['b','Backup']];
+$('tabs').innerHTML=T.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';PRE=null;draw()">${t[1]}</button>`).join('')}
+function draw(){tabs();$('v').innerHTML={w:vWeek,r:vRW,k:vEx,p:vPlans,f:vProg,s:vSet,b:vBack}[tab]()}
+function vWeek(){const m=wk(off),k=iso(m),w=week(k),e=new Date(m);e.setDate(e.getDate()+6);
+let a=0,b=0;w.forEach(d=>d.forEach(t=>{a++;b+=t.d}));const p=a?Math.round(b/a*100):0,td=iso(new Date());
+let h=`<div class="card hero"><div class="nav"><button onclick="off--;draw()">‹</button><b>${fmt(m)} – ${fmt(e)}</b><button onclick="off++;draw()">›</button></div>
+<div class="big" style="margin:12px 0 4px">${p} %</div><div class="bar"><i style="width:${p}%"></i></div><div class="mu">${b} von ${a} Einheiten erledigt${off?' · <a href="#" onclick="off=0;draw();return false">zur aktuellen Woche</a>':''}</div></div><div class="card">`;
+w.forEach((d,i)=>{const dt=new Date(m);dt.setDate(dt.getDate()+i);
+h+=`<div class="day ${iso(dt)==td?'tod':''}"><h3 class="${iso(dt)==td?'today':''}">${DAYS[i]} ${fmt(dt)}${d.length?'':' · frei'}</h3>`;
+d.forEach((t,j)=>h+=`<div class="t ${t.d?'d':''}" style="border-left:4px solid ${CATS[t.c][1]};padding-left:8px"><input type="checkbox" ${t.d?'checked':''} onchange="tg('${k}',${i},${j},this)"><i class="dot" style="background:${CATS[t.c][1]}"></i><span>${esc(t.t)}${sub(t)}</span>${lk(k,i,j,t,iso(dt))}<button class="x" onclick="rm('${k}',${i},${j})" aria-label="Löschen">×</button></div>`);
+h+=`<div class="row" style="margin-top:4px"><select id="c${i}" style="flex:2 1 160px">${addOpts()}</select><input id="n${i}" placeholder="Text (nur bei freier Einheit)" style="flex:2 1 140px"><button style="flex:0 0 44px" onclick="add('${k}',${i})">+</button></div></div>`});
+return h+'</div>'}
+function tg(k,i,j,el){const t=week(k)[i][j];t.d=t.d?0:1;const r=el&&el.getBoundingClientRect(),on=t.d;save();draw();if(on&&r)fx(r.left+r.width/2,r.top+r.height/2);if(on&&pct(k)==100)setTimeout(()=>burst(innerWidth/2,innerHeight/3,140),350)}
+function rm(k,i,j){week(k)[i].splice(j,1);save();draw()}
+function add(k,i){const s=$('c'+i).value,v=$('n'+i).value.trim(),a=week(k)[i];if(!s)return;const x=s.slice(2);if(s[0]=='w'){const w=S.rw.find(q=>q.id==x);if(w)a.push({t:w.name,c:'rad',d:0,w:w.id})}else if(s[0]=='p'){const p=S.plans.find(q=>q.id==x);if(p)a.push({t:p.name,c:p.c,d:0,p:p.id})}else{if(!v)return;a.push({t:v,c:x,d:0})}save();draw()}
+function vRide(){const t=iso(new Date());
+let h=`<div class="card"><h2>Radeinheit eintragen</h2><div class="row"><input type="date" id="rd" value="${PRE?PRE.d:t}"><select id="rt">${RTYPES.map(x=>`<option ${PRE&&PRE.t==x?'selected':''}>${x}</option>`).join('')}</select></div>
+<div class="row" style="margin-top:8px"><input type="number" id="rm" placeholder="Minuten"><input type="number" id="rw" placeholder="Ø Watt"><input type="number" id="rh" placeholder="Ø Puls"></div>
+<div class="row" style="margin-top:8px"><input id="rn" placeholder="Notiz (z. B. Gefühl, FTP-Test …)" style="flex:3 1 200px"><button onclick="addRide()" style="flex:1 1 90px">Speichern</button></div></div>
+<div class="card"><h2>Letzte Einheiten</h2>`;
+const L=S.rides.slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,15);
+if(!L.length)h+='<div class="mu">Noch nichts eingetragen.</div>';else{h+='<div class="sc"><table><tr><th>Datum</th><th>Typ</th><th>Min</th><th>Watt</th><th>Puls</th><th></th></tr>';
+L.forEach(r=>h+=ER==r.id?rEdit(r):`<tr><td>${r.d.slice(8)}.${r.d.slice(5,7)}.</td><td>${esc(r.t)}${r.n?`<div class="mu">${esc(r.n)}</div>`:''}</td><td>${r.m||''}</td><td>${r.w||''}</td><td>${r.h||''}</td><td style="white-space:nowrap"><button class="x" onclick="ER='${r.id}';draw()">✎</button><button class="x" onclick="delR('${r.id}')">×</button></td></tr>`);h+='</table></div>'}
+return h+'</div>'}
+function addRide(){const m=+$('rm').value;if(!m)return;if(PRE&&PRE.tk){const q=week(PRE.tk[0])[PRE.tk[1]][PRE.tk[2]];if(q)q.d=1}PRE=null;S.rides.push({id:Date.now()+'',d:$('rd').value,t:$('rt').value,m,w:+$('rw').value||0,h:+$('rh').value||0,n:$('rn').value.trim()});save();draw()}
+function delR(id){S.rides=S.rides.filter(r=>r.id!=id);save();draw()}
+function vLift(){const t=iso(new Date());
+let h=`<div class="card"><h2>Satz eintragen</h2><div class="row"><input type="date" id="ld" value="${t}"><select id="le"><option value="">Übung wählen …</option>${S.ex.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+
+<div class="row" style="margin-top:8px"><input type="number" id="ls" placeholder="Sätze"><input type="number" id="lr" placeholder="Wdh."><input type="number" step="0.5" id="lk" placeholder="kg (0 = Körpergewicht)"><button onclick="addLift()">Speichern</button></div>
+<div class="mu" style="margin-top:6px">Neue Übungen legst du unten unter „Eigene Übung erstellen“ an.</div></div>
+<div class="card"><h2>Eigene Übung erstellen</h2><div class="row"><input id="xn" placeholder="Name der Übung"><select id="xg">${['Beine','Oberkörper','Core','Sonstiges'].map(g=>`<option>${g}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><input id="xd" placeholder="Hinweis, z. B. Ausführung (optional)" style="flex:3 1 200px"><button onclick="newEx()" style="flex:1 1 90px">Erstellen</button></div></div>
+<div class="card"><h2>Meine Übungen</h2><div class="chips">${S.ex.map((x,i)=>{const m=S.exm[x];if(EX==i)return edForm(i);return `<span class="chip">${esc(x)}${m?` <span class="mu">· ${esc(m.g)}${m.n?' – '+esc(m.n):''}</span>`:''}<button onclick="EX=${i};draw()">✎</button><button onclick="S.ex.splice(${i},1);save();draw()">×</button></span>`}).join('')}</div></div>
+<div class="card"><h2>Verlauf je Übung</h2>`;
+const by={};S.lifts.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(l=>(by[l.e]=by[l.e]||[]).push(l));
+const ks=Object.keys(by);
+if(!ks.length)h+='<div class="mu">Noch keine Sätze eingetragen.</div>';else{h+='<div class="sc"><table><tr><th>Übung</th><th>Zuletzt</th><th>Beste kg</th><th></th></tr>';
+ks.forEach(e=>{const a=by[e],l=a[a.length-1],best=Math.max(...a.map(x=>x.k));h+=`<tr><td>${esc(e)}</td><td>${l.s}×${l.r} · ${l.k}kg<div class="mu">${l.d.slice(8)}.${l.d.slice(5,7)}.</div></td><td>${best}</td><td class="mu">${a.length}×</td></tr>`});h+='</table></div>'}
+return h+'</div>'}
+function addLift(){const e=$('le').value.trim();if(!e)return;if(!S.ex.includes(e))S.ex.push(e);S.lifts.push({d:$('ld').value,e,s:+$('ls').value||1,r:+$('lr').value||0,k:+$('lk').value||0});save();draw()}
+function bars(v,l,c,u){const mx=Math.max(1,...v),w=320/v.length;return `<svg viewBox="0 0 320 120" width="100%">`+v.map((x,i)=>{const h=x/mx*80;return `<rect x="${i*w+6}" y="${95-h}" width="${w-12}" height="${h}" rx="3" fill="${c}"/><text x="${i*w+w/2}" y="${90-h}" text-anchor="middle">${x?x+u:''}</text><text x="${i*w+w/2}" y="110" text-anchor="middle">${l[i]}</text>`}).join('')+'</svg>'}
+function vProg(){const ks=[],lb=[];for(let i=-7;i<=0;i++){const m=wk(i);ks.push(iso(m));lb.push(fmt(m).replace(' ',''))}
+const done=ks.map(pct),min=ks.map(k=>{const s=new Date(k),e=new Date(k);e.setDate(e.getDate()+6);return S.rides.filter(r=>r.d>=k&&r.d<=iso(e)).reduce((a,r)=>a+r.m,0)+rwMin(k)});
+let streak=0;for(let i=7;i>=0;i--){if(done[i]>=80)streak++;else if(i<7)break}
+const tot=S.rides.length+rwDone(),lifts=new Set(S.lifts.map(l=>l.d)).size;
+return `<div class="card"><div class="stat"><div><b>${done[7]}%</b><span class="mu">diese Woche</span></div><div><b>${streak}</b><span class="mu">Wochen ≥ 80 %</span></div><div><b>${tot}</b><span class="mu">Ausfahrten</span></div><div><b>${lifts}</b><span class="mu">Krafttage</span></div></div></div>
+<div class="card"><h2>Erledigte Einheiten pro Woche</h2>${bars(done,lb,'var(--kra)','%')}</div>
+<div class="card"><h2>Radminuten pro Woche</h2>${bars(min,lb,'var(--rad)','')}<div class="mu">Basiert auf der Dauer deiner abgehakten Rad-Workouts.</div></div>`}
+function vBack(){return `<div class="card"><h2>Daten sichern</h2><p class="mu">Deine Daten liegen nur in diesem Browser auf diesem Gerät. Kopiere den Text und bewahre ihn sicher auf. Damit kannst du alles wiederherstellen oder auf ein anderes Gerät übertragen.</p>
+<textarea id="bk">${esc(JSON.stringify(S))}</textarea><div class="row" style="margin-top:8px"><button onclick="$('bk').select();document.execCommand('copy')">Kopieren</button><button onclick="imp()">Importieren</button></div></div>
+<div class="card"><h2>Automatisches Backup in Ordner</h2>${fsUi()}</div>
+<div class="card"><h2>Strava / Zwift</h2><p class="mu">Zwift kann Aktivitäten automatisch zu Strava senden. Eine direkte Live-Anbindung ist in dieser Seite nicht möglich, deshalb trägst du Minuten und Watt kurz im Rad-Log ein.</p></div>`}
+function imp(){try{merge(JSON.parse($('bk').value));save();skin();alert('Import erfolgreich');draw()}catch(e){alert('Der Text ist kein gültiges Backup.')}}
+function newEx(){const n=$('xn').value.trim();if(!n)return;if(!S.ex.includes(n))S.ex.push(n);S.exm[n]={g:$('xg').value,n:$('xd').value.trim()};save();draw()}
+function skin(){const r=document.documentElement,s=S.set,b=document.body;['ac','rad','kra','pil','td','a2'].forEach(k=>r.style.setProperty('--'+k,s[k]));if(s.th=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',s.th);b.style.backgroundImage=BG?`url(${BG})`:'';b.style.backgroundSize=BG?'cover':'';b.style.backgroundAttachment=BG?'fixed':'';b.classList.toggle('bg',!!BG)}
+function vSet(){const s=S.set,P=(k,l)=>`<label class="row"><span>${l}</span><input type="color" value="${s[k]}" onchange="S.set.${k}=this.value;save();skin()" style="flex:0 0 60px;padding:2px;height:36px"></label>`;
+return `<div class="card"><h2>Farben</h2>${P('ac','Akzent (Tabs, Buttons)')}${P('rad','Rad')}${P('kra','Kraft & Häkchen')}${P('pil','Pilates/Oberkörper')}${P('a2','Akzent 2 (Kopfbereich, Logo)')}${P('td','Aktueller Tag')}<div class="row" style="margin-top:8px"><span>Darstellung</span><select onchange="S.set.th=this.value;save();skin()">${[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(o=>`<option value="${o[0]}" ${s.th==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div><button style="margin-top:10px" onclick="S.set=Object.assign({},DEF);save();skin();draw()">Zurücksetzen</button></div>
+<div class="card"><h2>Hintergrundbild</h2><div class="row"><input type="file" accept="image/*" onchange="pickBg(this.files[0])">${BG?'<button onclick="setBg(null)">Entfernen</button>':''}</div></div>
+<div class="card"><h2>Datenspeicher</h2><p class="mu">Deine Daten liegen nur lokal in diesem Browser auf diesem Gerät. Sichere sie regelmäßig im Tab „Backup“.</p></div>`}
+function pickBg(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);setBg(c.toDataURL('image/jpeg',.5))};im.src=rd.result};rd.readAsDataURL(f)}
+function setBg(d){BG=d;skin();try{if(d)localStorage.setItem('trainingBg',d);else localStorage.removeItem('trainingBg')}catch(e){alert('Das Bild konnte nicht gespeichert werden.')}draw()}
+function boot(){try{const r=localStorage.getItem('trainingDash');if(r)merge(JSON.parse(r));BG=localStorage.getItem('trainingBg')||null}catch(e){}skin();draw();fsInit()}
+let EX=-1,ER=null;const GR=['Beine','Oberkörper','Core','Sonstiges'];
+function edForm(i){const x=S.ex[i],m=S.exm[x]||{g:'Beine',n:''};return `<div class="row" style="flex:1 1 100%;margin:4px 0"><input id="en" value="${esc(x)}"><select id="eg">${GR.map(g=>`<option ${g==m.g?'selected':''}>${g}</option>`).join('')}</select><input id="ed" value="${esc(m.n||'')}" placeholder="Notiz"><button onclick="saveEx(${i})">Speichern</button><button onclick="EX=-1;draw()">Abbrechen</button></div>`}
+function saveEx(i){const o=S.ex[i],n=$('en').value.trim();if(!n)return;if(n!=o&&S.ex.includes(n)){alert('Diese Übung gibt es schon.');return}S.ex[i]=n;delete S.exm[o];S.exm[n]={g:$('eg').value,n:$('ed').value.trim()};S.lifts.forEach(l=>{if(l.e==o)l.e=n});S.plans.forEach(p=>p.items.forEach(x=>{if(x.e==o)x.e=n}));EX=-1;save();draw()}
+function rEdit(r){const o=RTYPES.includes(r.t)?RTYPES:RTYPES.concat(r.t);return `<tr><td colspan="6"><div class="row" style="margin:4px 0"><input type="date" id="qd" value="${r.d}"><select id="qt">${o.map(x=>`<option ${x==r.t?'selected':''}>${esc(x)}</option>`).join('')}</select><input type="number" id="qm" value="${r.m||''}" placeholder="Min"><input type="number" id="qw" value="${r.w||''}" placeholder="Watt"><input type="number" id="qh" value="${r.h||''}" placeholder="Puls"><input id="qn" value="${esc(r.n||'')}" placeholder="Notiz" style="flex:2 1 160px"><button onclick="saveR('${r.id}')">Speichern</button><button onclick="ER=null;draw()">Abbrechen</button></div></td></tr>`}
+function saveR(id){const r=S.rides.find(x=>x.id==id);if(!r)return;r.d=$('qd').value;r.t=$('qt').value;r.m=+$('qm').value||0;r.w=+$('qw').value||0;r.h=+$('qh').value||0;r.n=$('qn').value.trim();ER=null;save();draw()}
+let PRE=null;
+function addOpts(){return `<option value="">+ Einheit hinzufügen …</option><optgroup label="Rad-Workouts">${S.rw.map(x=>`<option value="w:${x.id}">${esc(x.name)}</option>`).join('')}</optgroup>${S.plans.length?`<optgroup label="Meine Workouts">${S.plans.map(p=>`<option value="p:${p.id}">${esc(p.name)}</option>`).join('')}</optgroup>`:''}<optgroup label="Frei"><option value="c:rad">Freie Einheit (Rad)</option><option value="c:kra">Freie Einheit (Kraft)</option><option value="c:pil">Freie Einheit (Pilates/Oberkörper)</option></optgroup>`}
+function sub(t){const w=lw(t);if(w)return w.desc||w.min?`<br><small class="mu">${esc(w.desc||'')}${w.min?(w.desc?' · ':'')+w.min+' min':''}</small>`:'';const p=t.p&&S.plans.find(q=>q.id==t.p);return p&&p.items.length?`<br><small class="mu">${p.items.map(x=>esc(x.e)+' '+x.s+'×'+x.r+(x.k?' · '+x.k+' kg':'')).join(' · ')}</small>`:''}
+function lk(k,i,j,t,d){if(t.p&&S.plans.find(q=>q.id==t.p))return t.l?'<span class="mu" style="flex:0 0 auto">✓ im Log</span>':`<button class="x" onclick="logPlan('${k}',${i},${j},'${d}')">→ Log</button>`;return ''}
+function logPlan(k,i,j,d){const t=week(k)[i][j],p=S.plans.find(q=>q.id==t.p);if(!p)return;p.items.forEach(x=>S.lifts.push({d,e:x.e,s:x.s,r:x.r,k:x.k}));t.d=1;t.l=1;save();draw();fx(innerWidth/2,innerHeight/2)}
+function toRide(k,i,j,d){const t=week(k)[i][j];PRE={d,t:RTYPES.find(x=>x.split(' ')[0]==t.t.split(' ')[0])||'Sonstiges',tk:[k,i,j]};tab='r';draw()}
+function newPlan(){const n=$('pn').value.trim();if(!n)return;S.plans.push({id:Date.now()+'',name:n,g:$('pc').value,c:GC[$('pc').value],items:[]});save();draw()}
+function delPlan(i){S.plans.splice(i,1);save();draw()}
+function addPI(i){const e=$('pe'+i).value;if(!e)return;S.plans[i].items.push({e,s:+$('ps'+i).value||3,r:+$('pr'+i).value||10,k:+$('pk'+i).value||0});save();draw()}
+function vPlans(){let h=`<div class="card"><h2>Neues Workout erstellen</h2><div class="row"><input id="pn" placeholder="Name, z. B. Beine A"><select id="pc">${GR.map(g=>`<option>${g}</option>`).join('')}</select><button onclick="newPlan()">Erstellen</button></div><div class="mu" style="margin-top:6px">Die Übungen kommen aus deiner Liste im Tab „Kraftübungen“. Fertige Workouts wählst du im Wochenplan aus.</div></div>`;
+S.plans.forEach((p,pi)=>{h+=`<div class="card"><div class="row"><input value="${esc(p.name)}" onchange="S.plans[${pi}].name=this.value.trim()||'Workout';save()" style="flex:3 1 160px"><select onchange="setPG(${pi},this.value)">${GR.map(g=>`<option ${g==pg(p)?'selected':''}>${g}</option>`).join('')}</select><button onclick="delPlan(${pi})" style="flex:0 0 auto">Löschen</button></div>`;
+p.items.forEach((x,xi)=>h+=`<div class="t"><span>${esc(x.e)}</span><input type="number" value="${x.s}" style="flex:0 0 58px" onchange="S.plans[${pi}].items[${xi}].s=+this.value||1;save()">×<input type="number" value="${x.r}" style="flex:0 0 58px" onchange="S.plans[${pi}].items[${xi}].r=+this.value||0;save()"><input type="number" step="0.5" value="${x.k}" style="flex:0 0 70px" onchange="S.plans[${pi}].items[${xi}].k=+this.value||0;save()"><span class="mu" style="flex:0 0 auto">kg</span><button class="x" onclick="S.plans[${pi}].items.splice(${xi},1);save();draw()">×</button></div>`);
+h+=`<div class="row" style="margin-top:6px"><select id="pe${pi}"><option value="">+ Übung hinzufügen …</option>${S.ex.map(x=>`<option>${esc(x)}</option>`).join('')}</select><input type="number" id="ps${pi}" placeholder="Sätze" style="flex:0 0 70px"><input type="number" id="pr${pi}" placeholder="Wdh." style="flex:0 0 70px"><input type="number" step="0.5" id="pk${pi}" placeholder="kg" style="flex:0 0 70px"><button onclick="addPI(${pi})" style="flex:0 0 44px">+</button></div></div>`});
+if(!S.plans.length)h+='<div class="mu">Noch kein Workout angelegt.</div>';return h}
+const lw=t=>t.w?S.rw.find(x=>x.id==t.w):(t.c=='rad'?S.rw.find(x=>x.name.split(' ')[0]==t.t.split(' ')[0]):null);
+function rwMin(k){return (S.weeks[k]||[]).reduce((a,d)=>a+d.filter(t=>t.d).reduce((b,t)=>{const w=lw(t);return b+(w?w.min:0)},0),0)}
+function rwDone(){return Object.values(S.weeks).reduce((a,w)=>a+w.reduce((b,d)=>b+d.filter(t=>t.d&&t.c=='rad').length,0),0)}
+function newRW(){const n=$('wn').value.trim();if(!n)return;S.rw.push({id:Date.now()+'',name:n,min:+$('wm').value||0,desc:$('wd').value.trim()});save();draw()}
+function vRW(){let h=`<div class="card"><h2>Neues Rad-Workout erstellen</h2><div class="row"><input id="wn" placeholder="Name, z. B. Sweet Spot 2×20"><input type="number" id="wm" placeholder="Dauer (min)" style="flex:0 0 120px"></div><div class="row" style="margin-top:8px"><input id="wd" placeholder="Beschreibung / Aufbau (optional)" style="flex:3 1 200px"><button onclick="newRW()" style="flex:1 1 90px">Erstellen</button></div><div class="mu" style="margin-top:6px">Fertige Workouts wählst du im Wochenplan aus und hakst sie dort ab. Die Dauer fließt in die Radminuten im Fortschritt ein.</div></div><div class="card"><h2>Meine Rad-Workouts</h2><div class="mu">Alle Felder lassen sich direkt ändern.</div>`;
+S.rw.forEach((w,i)=>{h+=`<div class="row" style="margin:6px 0"><input value="${esc(w.name)}" onchange="S.rw[${i}].name=this.value.trim()||'Workout';save()" style="flex:2 1 150px"><input type="number" value="${w.min||''}" placeholder="min" onchange="S.rw[${i}].min=+this.value||0;save()" style="flex:0 0 80px"><input value="${esc(w.desc||'')}" placeholder="Beschreibung" onchange="S.rw[${i}].desc=this.value.trim();save()" style="flex:3 1 200px"><button class="x" onclick="S.rw.splice(${i},1);save();draw()">×</button></div>`});
+return h+'</div>'}
+function renEx(i,v){v=v.trim();const o=S.ex[i];if(!v||v==o)return draw();if(S.ex.includes(v)){alert('Diese Übung gibt es schon.');return draw()}S.ex[i]=v;S.exm[v]=S.exm[o]||{g:'Beine',n:''};delete S.exm[o];S.lifts.forEach(l=>{if(l.e==o)l.e=v});S.plans.forEach(p=>p.items.forEach(x=>{if(x.e==o)x.e=v}));save();draw()}
+function setEx(i,k,v){const x=S.ex[i];S.exm[x]=Object.assign({g:'Beine',n:''},S.exm[x]);S.exm[x][k]=v;save()}
+function vEx(){let h=`<div class="card"><h2>Neue Kraftübung erstellen</h2><div class="row"><input id="xn" placeholder="Name der Übung"><select id="xg">${GR.map(g=>`<option>${g}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><input id="xd" placeholder="Hinweis, z. B. Ausführung (optional)" style="flex:3 1 200px"><button onclick="newEx()" style="flex:1 1 90px">Erstellen</button></div><div class="mu" style="margin-top:6px">Aus diesen Übungen baust du im Tab „Workouts“ deine Workouts. Geloggt wird im Wochenplan.</div></div><div class="card"><h2>Meine Kraftübungen</h2><div class="mu">Alle Felder lassen sich direkt ändern.</div>`;
+S.ex.forEach((x,i)=>{const m=S.exm[x]||{g:'Beine',n:''};h+=`<div class="row" style="margin:6px 0"><input value="${esc(x)}" onchange="renEx(${i},this.value)" style="flex:2 1 150px"><select onchange="setEx(${i},'g',this.value)" style="flex:0 0 120px">${GR.map(g=>`<option ${g==m.g?'selected':''}>${g}</option>`).join('')}</select><input value="${esc(m.n||'')}" placeholder="Hinweis" onchange="setEx(${i},'n',this.value.trim())" style="flex:3 1 200px"><button class="x" onclick="S.ex.splice(${i},1);save();draw()">×</button></div>`});
+return h+'</div>'}
+let FS={h:null,ok:false,last:'',err:'',day:''},ft=null;
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('trainingFs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function hGet(){try{const d=await idb();return await new Promise(res=>{const q=d.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function hSet(v){try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(v,'dir')}catch(e){}}
+async function fsInit(){if(!window.showDirectoryPicker)return;try{FS.h=await hGet();if(FS.h)FS.ok=(await FS.h.queryPermission({mode:'readwrite'}))=='granted'}catch(e){}if(tab=='b')draw()}
+async function fsWrite(){if(!FS.h||!FS.ok)return;try{const txt=JSON.stringify(S),w=async n=>{const f=await FS.h.getFileHandle(n,{create:true}),st=await f.createWritable();await st.write(txt);await st.close()};await w('trainings-backup.json');const d=iso(new Date());if(FS.day!=d){await w('trainings-backup-'+d+'.json');FS.day=d}FS.last=new Date().toLocaleString('de-DE');FS.err=''}catch(e){FS.err='Sichern nicht möglich ('+e.name+')';FS.ok=false}if(tab=='b')draw()}
+async function fsPick(){try{const h=await showDirectoryPicker({mode:'readwrite'});FS.h=h;FS.ok=true;await hSet(h);let ex=false;try{await h.getFileHandle('trainings-backup.json');ex=true}catch(e){}if(ex&&confirm('In diesem Ordner liegt schon eine Sicherung. Jetzt laden? (Abbrechen: Die bestehende Sicherung wird mit deinen aktuellen Daten überschrieben.)'))await fsLoad();else await fsWrite();draw()}catch(e){}}
+async function fsRenew(){try{FS.ok=(await FS.h.requestPermission({mode:'readwrite'}))=='granted';if(FS.ok)await fsWrite()}catch(e){}draw()}
+async function fsLoad(){try{if(!FS.ok)FS.ok=(await FS.h.requestPermission({mode:'readwrite'}))=='granted';const f=await FS.h.getFileHandle('trainings-backup.json'),t=await(await f.getFile()).text();merge(JSON.parse(t));save();skin();draw();alert('Sicherung wiederhergestellt.')}catch(e){alert('Es konnte keine Sicherung aus dem Ordner geladen werden.')}}
+function fsUi(){if(!window.showDirectoryPicker)return '<p class="mu">Dein Browser unterstützt die Ordnerwahl nicht. Sie funktioniert in Chrome oder Edge am Computer.</p>';
+let h='<p class="mu">Wähle einen Ordner, zum Beispiel „Training“. Das Dashboard legt dort bei jeder Änderung die Datei trainings-backup.json ab und einmal pro Tag eine Kopie mit Datum.</p>';
+if(FS.h)h+=`<p>Ordner: <b>${esc(FS.h.name)}</b>${FS.last?`<br><span class="mu">Zuletzt gesichert: ${FS.last}</span>`:''}${FS.err?`<br><span class="mu">${esc(FS.err)}</span>`:''}</p>`;
+h+='<div class="row">';if(FS.h&&!FS.ok)h+='<button onclick="fsRenew()">Zugriff erneuern</button>';
+h+='<button onclick="fsPick()">'+(FS.h?'Anderen Ordner wählen':'Ordner wählen')+'</button>';
+if(FS.h&&FS.ok)h+='<button onclick="fsWrite()">Jetzt sichern</button>';
+if(FS.h)h+='<button onclick="fsLoad()">Aus Ordner laden</button>';
+return h+'</div><p class="mu" style="margin-top:8px">Nach dem Neuöffnen der Seite fragt der Browser einmal nach der Erlaubnis. Tippe dann auf „Zugriff erneuern“.</p>'}
+const cols=()=>{const s=getComputedStyle(document.documentElement);return ['ac','rad','kra','pil','td','a2'].map(k=>s.getPropertyValue('--'+k).trim()||'#e4572e')};
+function burst(x,y,n){const c=cols();for(let i=0;i<n;i++){const d=document.createElement('i'),w=6+Math.random()*6,a=Math.random()*Math.PI*2,v=60+Math.random()*150,dx=Math.cos(a)*v,dy=Math.sin(a)*v-80;d.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:${w}px;height:${w*.5}px;background:${c[i%c.length]};z-index:99;pointer-events:none;border-radius:1px`;document.body.appendChild(d);d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+220}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
+function fx(x,y){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;if(Math.random()<.3){const e=document.createElement('div'),h=Math.min(y,420),dx=h*.4;e.textContent='🚀';e.style.cssText=`position:fixed;left:${x-14}px;top:${y-14}px;font-size:28px;z-index:99;pointer-events:none`;document.body.appendChild(e);e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,-${h}px)`,opacity:1,offset:.85},{transform:`translate(${dx*1.1}px,-${h+30}px) scale(.4)`,opacity:0}],{duration:900,easing:'ease-in'}).onfinish=()=>{e.remove();burst(x+dx,y-h,60)}}else burst(x,y,45)}
+const GC={Beine:'kra',Oberkörper:'pil',Core:'pil',Sonstiges:'kra'},pg=p=>p.g||(p.c=='pil'?'Oberkörper':'Beine');
+function setPG(i,g){S.plans[i].g=g;S.plans[i].c=GC[g];save()}
+boot();
+</script></body></html>
